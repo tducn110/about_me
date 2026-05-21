@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảng phân tích chi phí dự án</title>
+  <style>
+    :root {
+      --bg: #fff8ef;
+      --paper: #fffdf8;
+      --ink: #2f241c;
+      --muted: #7b6a5a;
+      --line: #ead9c4;
+      --soft: #fff1d6;
+      --accent: #e99021;
+      --accent-dark: #9d5f0f;
+      --green: #e9f7ea;
+      --green-text: #2f7a41;
+      --red: #fff0ec;
+      --red-text: #b44a32;
+      --shadow: 0 24px 70px rgba(88, 58, 28, 0.14);
+      --radius-xl: 30px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 10% 5%, rgba(255, 202, 114, 0.45), transparent 28%),
+        radial-gradient(circle at 92% 18%, rgba(255, 184, 167, 0.28), transparent 30%),
+        linear-gradient(180deg, #fffaf3 0%, var(--bg) 100%);
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 42px 0 64px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: end;
+      margin-bottom: 30px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--accent-dark);
+      font-size: 13px;
+      font-weight: 850;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(38px, 6vw, 72px);
+      line-height: 0.95;
+      letter-spacing: -0.07em;
+      max-width: 850px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      margin: 18px 0 0;
+      font-size: 18px;
+      line-height: 1.65;
+      max-width: 780px;
+    }
+
+    .summary-card {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(234, 217, 196, 0.9);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .summary-card .label {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .summary-card .price {
+      margin: 12px 0 4px;
+      font-size: 42px;
+      font-weight: 950;
+      letter-spacing: -0.06em;
+    }
+
+    .summary-card .sub {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin: 28px 0;
+    }
+
+    .stat {
+      background: rgba(255, 255, 255, 0.74);
+      border: 1px solid rgba(234, 217, 196, 0.85);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: 0 14px 34px rgba(88, 58, 28, 0.08);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 26px;
+      letter-spacing: -0.05em;
+    }
+
+    .stat span {
+      color: var(--muted);
+      display: block;
+      margin-top: 6px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .section {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(234, 217, 196, 0.9);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin-top: 22px;
+    }
+
+    .section-head {
+      padding: 24px 26px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: -0.04em;
+    }
+
+    .section-head p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .pill {
+      white-space: nowrap;
+      padding: 9px 12px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--accent-dark);
+      font-weight: 850;
+      font-size: 13px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 980px;
+    }
+
+    th {
+      text-align: left;
+      color: #6b5949;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      background: #fff8ee;
+      padding: 15px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    td {
+      vertical-align: top;
+      padding: 16px;
+      border-bottom: 1px solid #f0e3d4;
+      line-height: 1.55;
+      font-size: 14px;
+    }
+
+    tr:hover td {
+      background: rgba(255, 248, 238, 0.62);
+    }
+
+    td:first-child {
+      font-weight: 850;
+      color: #3a2a1d;
+      width: 220px;
+    }
+
+    .desc {
+      color: #5f4e3f;
+      max-width: 520px;
+    }
+
+    .num,
+    .money {
+      text-align: right;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .money {
+      font-weight: 850;
+    }
+
+    .total-row td {
+      background: #fff5e4;
+      font-weight: 900;
+    }
+
+    .buffer-row td {
+      background: #fffaf3;
+      color: #6e5945;
+    }
+
+    .grand-row td {
+      background: var(--ink);
+      color: white;
+      font-size: 16px;
+      font-weight: 950;
+      border-bottom: 0;
+    }
+
+    .grand-row .desc {
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      margin-top: 22px;
+    }
+
+    .explain {
+      padding: 24px;
+    }
+
+    .explain h3 {
+      margin: 0 0 12px;
+      font-size: 20px;
+      letter-spacing: -0.03em;
+    }
+
+    .explain p,
+    .explain li {
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 15px;
+    }
+
+    .explain ul {
+      padding-left: 20px;
+      margin: 12px 0 0;
+    }
+
+    .callout {
+      margin-top: 22px;
+      padding: 22px 24px;
+      border-radius: var(--radius-xl);
+      border: 1px solid #f2d1bc;
+      background: var(--red);
+      color: var(--red-text);
+    }
+
+    .callout strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .callout p {
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 22px;
+    }
+
+    .option {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: 0 12px 28px rgba(88, 58, 28, 0.07);
+    }
+
+    .option h3 {
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .option .range {
+      margin: 12px 0;
+      color: var(--accent-dark);
+      font-size: 22px;
+      font-weight: 950;
+      letter-spacing: -0.05em;
+    }
+
+    .option p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    .footer-note {
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.6;
+      margin-top: 26px;
+      font-size: 14px;
+    }
+
+    @media (max-width: 980px) {
+      .hero,
+      .grid-2,
+      .options {
+        grid-template-columns: 1fr;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .section-head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    @media print {
+      body {
+        background: white;
+      }
+
+      .page {
+        width: 100%;
+        padding: 0;
+      }
+
+      .section,
+      .summary-card,
+      .stat,
+      .option {
+        box-shadow: none;
+      }
+
+      .hero {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Bảng phân tích chi phí</div>
+        <h1>Unsaid Words, Shared Hearts</h1>
+        <p>
+          Đây là bảng diễn giải công việc theo ngôn ngữ dễ hiểu cho khách hàng không chuyên kỹ thuật. Mục tiêu là cho thấy dự án không chỉ là vài trang giao diện, mà là một hệ thống có luồng gửi thư ẩn danh, kiểm duyệt, an ủi cộng đồng và bức tường công khai.
+        </p>
+      </div>
+      <aside class="summary-card">
+        <div class="label">Tổng sau giảm 50% công + AI</div>
+        <div class="price">2,431,000đ</div>
+        <div class="sub">2,078,000đ tiền công đã giảm 50% + ~353,000đ giá trị quy đổi công cụ AI đã sử dụng.</div>
+      </aside>
+    </section>
+
+    <section class="stats">
+      <div class="stat">
+        <strong>6 trang</strong>
+        <span>Trang chủ, Viết thư, Sửa thư, Wall, Comfort, Supporter Dashboard.</span>
+      </div>
+      <div class="stat">
+        <strong>69.27h</strong>
+        <span>Thời gian thực hiện trước khi tính dự phòng.</span>
+      </div>
+      <div class="stat">
+        <strong>20%</strong>
+        <span>Dự phòng cho thay đổi nhỏ, sửa lỗi sau chạy thử và tinh chỉnh trải nghiệm.</span>
+      </div>
+      <div class="stat">
+        <strong>50%</strong>
+        <span>Đã giảm một nửa tiền công để phù hợp bối cảnh sản phẩm đầu tiên và có AI hỗ trợ.</span>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Chi phí công cụ AI đã sử dụng — quy đổi tham khảo</h2>
+          <p>Phần này không phải tiền mặt bắt buộc đã trả, mà là giá trị quy đổi của hạn mức/công cụ đã tiêu hao trong quá trình làm sản phẩm.</p>
+        </div>
+        <span class="pill">Quy đổi ước tính</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Công cụ / Hạn mức</th>
+              <th>Cách quy đổi dễ hiểu</th>
+              <th class="num">Giá trị quy đổi</th>
+              <th class="num">Ghi chú</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Codex weekly limit</td>
+              <td class="desc">Quy đổi theo 1 tuần sử dụng trong gói ChatGPT Plus 20 USD/tháng. Đây là giá trị hạn mức đã tiêu hao, không phải chi phí mua riêng nếu đã có sẵn gói.</td>
+              <td class="money">~121,000đ</td>
+              <td class="desc">Tính theo 20 USD / 4.345 tuần.</td>
+            </tr>
+            <tr>
+              <td>Antigravity 2.0 — 5 ngày reset</td>
+              <td class="desc">Quy đổi theo 5 ngày giá trị sử dụng nếu lấy mốc gói AI Pro 20 USD/tháng làm proxy. Nếu dùng free tier thì tiền mặt thực trả vẫn là 0đ.</td>
+              <td class="money">~88,000đ</td>
+              <td class="desc">Tính theo 20 USD / 30 ngày × 5 ngày.</td>
+            </tr>
+            <tr>
+              <td>Figma Make — 1,024 AI credits</td>
+              <td class="desc">Figma Education cấp 3,000 AI credits/tháng. 1,024 credits tương đương khoảng 34.1% hạn mức tháng. Quy đổi theo Figma Professional Full seat 16 USD/tháng có 3,000 AI credits.</td>
+              <td class="money">~144,000đ</td>
+              <td class="desc">Nếu dùng Figma Edu thì tiền mặt thực trả là 0đ, nhưng vẫn là hạn mức hữu hạn đã tiêu hao.</td>
+            </tr>
+            <tr class="total-row">
+              <td>Tổng quy đổi công cụ AI</td>
+              <td class="desc">Tổng giá trị tham khảo của các hạn mức đã tiêu hao: Codex weekly limit + Antigravity 5 ngày + 1,024 Figma AI credits.</td>
+              <td class="money">~353,000đ</td>
+              <td class="desc">Nên ghi là “giá trị quy đổi”, không ghi là “chi phí tiền mặt bắt buộc”.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Bảng hạng mục công việc</h2>
+          <p>Mỗi dòng dưới đây là một phần việc cụ thể, có mô tả theo giá trị người dùng/khách hàng nhận được.</p>
+        </div>
+        <span class="pill">Đơn giá sau giảm: 25,000đ/giờ</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Hạng mục</th>
+              <th>Mô tả chi tiết UI / Tính năng</th>
+              <th class="num">Giờ</th>
+              <th class="num">Đơn giá</th>
+              <th class="money">Thành tiền</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Gặp, thu thập yêu cầu, planning</td>
+              <td class="desc">Trao đổi mục tiêu dự án, thống nhất ai là người dùng, thư đi qua những bước nào, nội dung nào được công khai và nội dung nào cần giữ riêng tư.</td>
+              <td class="num">4</td>
+              <td class="num">25,000</td>
+              <td class="money">100,000</td>
+            </tr>
+            <tr>
+              <td>Wireframe + mockup 6 trang chính</td>
+              <td class="desc">Thiết kế bố cục trải nghiệm cho Trang chủ, Viết thư, Sửa thư, Bức tường chính, Góc an ủi và Dashboard Supporter để khách hàng hình dung sản phẩm trước khi lập trình.</td>
+              <td class="num">12</td>
+              <td class="num">25,000</td>
+              <td class="money">300,000</td>
+            </tr>
+            <tr>
+              <td>Client review & chỉnh sửa design</td>
+              <td class="desc">Gửi bản thiết kế để khách hàng góp ý, sau đó tinh chỉnh màu sắc, bố cục, nút bấm, chữ hiển thị và cảm xúc tổng thể cho phù hợp với sự kiện/trường học.</td>
+              <td class="num">5.2667</td>
+              <td class="num">25,000</td>
+              <td class="money">131,668</td>
+            </tr>
+            <tr>
+              <td>Setup project, cấu hình</td>
+              <td class="desc">Dựng nền móng kỹ thuật cho website: mã nguồn, giao diện, cơ sở dữ liệu, nơi lưu thư/lời an ủi và các hàm xử lý để tránh cập nhật sai trạng thái nội dung.</td>
+              <td class="num">4</td>
+              <td class="num">25,000</td>
+              <td class="money">100,000</td>
+            </tr>
+            <tr>
+              <td>Code trang chủ</td>
+              <td class="desc">Xây dựng trang đầu tiên theo phong cách bức tường giấy nghệ thuật, giúp người dùng hiểu ý tưởng và có cảm xúc an toàn trước khi viết thư.</td>
+              <td class="num">4</td>
+              <td class="num">25,000</td>
+              <td class="money">100,000</td>
+            </tr>
+            <tr>
+              <td>Code luồng Gửi Note ẩn danh</td>
+              <td class="desc">Tạo form gửi thư ẩn danh, chọn màu giấy, chọn danh mục, bật/tắt cho phép nhận lời an ủi và cảnh báo người dùng tránh để lộ thông tin cá nhân.</td>
+              <td class="num">6</td>
+              <td class="num">25,000</td>
+              <td class="money">150,000</td>
+            </tr>
+            <tr>
+              <td>Code trang Advice Wall</td>
+              <td class="desc">Hiển thị các thư đã được duyệt dưới dạng bức tường công khai, có lọc/tìm kiếm theo danh mục và modal xem chi tiết nội dung, phản hồi, lời an ủi đã duyệt.</td>
+              <td class="num">6</td>
+              <td class="num">25,000</td>
+              <td class="money">150,000</td>
+            </tr>
+            <tr>
+              <td>Code trang Comfort</td>
+              <td class="desc">Xây dựng khu vực người dùng chọn một lá thư đang cần được an ủi và gửi phản hồi ẩn danh. Phản hồi sẽ chờ supporter/admin duyệt trước khi hiện công khai.</td>
+              <td class="num">6</td>
+              <td class="num">25,000</td>
+              <td class="money">150,000</td>
+            </tr>
+            <tr>
+              <td>Code trang Supporter Dashboard</td>
+              <td class="desc">Tạo khu vực riêng cho supporter để xem thư mới, mở thư cho cộng đồng an ủi, duyệt lời an ủi, viết phản hồi, lưu nháp, công khai hoặc ẩn thư vi phạm.</td>
+              <td class="num">8</td>
+              <td class="num">25,000</td>
+              <td class="money">200,000</td>
+            </tr>
+            <tr>
+              <td>Responsive + cross-browser test</td>
+              <td class="desc">Kiểm tra và tối ưu giao diện trên điện thoại, máy tính bảng, laptop và các trình duyệt phổ biến để form, modal, dashboard không bị vỡ bố cục.</td>
+              <td class="num">6</td>
+              <td class="num">25,000</td>
+              <td class="money">150,000</td>
+            </tr>
+            <tr>
+              <td>Fix bugs sau UAT</td>
+              <td class="desc">Cho khách hàng chạy thử như người dùng thật, ghi nhận lỗi nhỏ về trải nghiệm, trạng thái trống, wording, nút bấm, hiển thị dữ liệu và sửa lại hoàn toàn.</td>
+              <td class="num">6</td>
+              <td class="num">25,000</td>
+              <td class="money">150,000</td>
+            </tr>
+            <tr>
+              <td>Deploy, setup domain, bàn giao</td>
+              <td class="desc">Đưa website lên môi trường chạy thực tế, cấu hình link/tên miền nếu có và bàn giao mã nguồn kèm hướng dẫn sử dụng, vận hành cơ bản.</td>
+              <td class="num">2</td>
+              <td class="num">25,000</td>
+              <td class="money">50,000</td>
+            </tr>
+            <tr class="total-row">
+              <td>Tổng</td>
+              <td class="desc">Tổng số giờ làm việc thực tế trước khi tính dự phòng, đã tính nửa công.</td>
+              <td class="num">69.2667</td>
+              <td class="num"></td>
+              <td class="money">1,731,668</td>
+            </tr>
+            <tr class="buffer-row">
+              <td>Dự phòng phát sinh 20%</td>
+              <td class="desc">Dự phòng cho các thay đổi yêu cầu phát sinh đột xuất từ phía khách hàng trong quá trình thực hiện dự án, đã tính nửa công.</td>
+              <td class="num">13.8533</td>
+              <td class="num">25,000</td>
+              <td class="money">346,332</td>
+            </tr>
+            <tr class="grand-row">
+              <td>Tổng cộng sau buffer</td>
+              <td class="desc">Tổng tiền công trọn gói đã giảm 50%, đã bao gồm dự phòng.</td>
+              <td class="num">83.12</td>
+              <td class="num"></td>
+              <td class="money">2,078,000</td>
+            </tr>
+                      <tr class="buffer-row">
+              <td>Cộng thêm giá trị AI đã sử dụng</td>
+              <td class="desc">Giá trị quy đổi tham khảo của Codex weekly limit, Antigravity 5 ngày reset và 1,024 Figma Make AI credits.</td>
+              <td class="num"></td>
+              <td class="num"></td>
+              <td class="money">353,000</td>
+            </tr>
+            <tr class="grand-row">
+              <td>Tổng cuối cùng</td>
+              <td class="desc">Tổng chi phí sau khi giảm 50% công và cộng giá trị quy đổi công cụ AI.</td>
+              <td class="num"></td>
+              <td class="num"></td>
+              <td class="money">2,431,000</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="section explain">
+        <h3>Khách hàng đang trả tiền cho điều gì?</h3>
+        <p>Không chỉ là một trang web tĩnh. Đây là hệ thống tương tác có kiểm duyệt, có người gửi thư, người gửi lời an ủi, supporter/admin duyệt nội dung và bức tường công khai sau khi nội dung đã an toàn.</p>
+        <ul>
+          <li>Luồng gửi thư ẩn danh và tránh lộ thông tin cá nhân.</li>
+          <li>Luồng gửi lời an ủi nhưng không hiện ngay nếu chưa được duyệt.</li>
+          <li>Dashboard riêng cho supporter xử lý nội dung.</li>
+          <li>UI có cảm xúc, phù hợp môi trường trường học/sự kiện.</li>
+        </ul>
+      </div>
+
+      <div class="section explain">
+        <h3>Vì sao không nên nhìn như “vài trang giao diện”?</h3>
+        <p>Mỗi trang có trạng thái riêng: thư mới, thư đang mở để an ủi, lời an ủi chờ duyệt, thư đã trả lời, thư đã công khai và thư bị ẩn. Nếu xử lý sai, người dùng sẽ thấy nội dung xuất hiện nhầm chỗ hoặc tưởng hệ thống bị lỗi.</p>
+        <ul>
+          <li>Comfort là nơi hành động: gửi lời an ủi.</li>
+          <li>Wall là nơi lưu lại câu chuyện đã được duyệt.</li>
+          <li>Supporter là nơi kiểm duyệt và chuyển nội dung thành ý nghĩa công khai.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="callout">
+      <strong>Ghi chú về mức giá</strong>
+      <p>Mức 2,431,000đ là mức hỗ trợ rất thấp: tiền công đã được giảm 50% và chỉ cộng thêm giá trị quy đổi công cụ AI đã tiêu hao. Mức này phù hợp với bối cảnh sản phẩm đầu tiên, có thể đổi lại bằng credit/quảng bá rõ ràng trong sự kiện. Nếu yêu cầu bàn giao source đầy đủ, chỉnh thêm tính năng lớn hoặc hỗ trợ vận hành dài hạn, nên báo giá riêng.</p>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Các gói sử dụng đề xuất</h2>
+          <p>Dùng phần này để phân biệt rõ giữa demo, dùng sự kiện, bàn giao source và tiếp tục phát triển.</p>
+        </div>
+      </div>
+      <div class="explain">
+        <div class="options">
+          <div class="option">
+            <h3>Demo only</h3>
+            <div class="range">200k–500k</div>
+            <p>Chỉ demo hoặc hỗ trợ tượng trưng. Không bàn giao source, không chỉnh thêm, không cam kết maintain.</p>
+          </div>
+          <div class="option">
+            <h3>Event prototype + credit</h3>
+            <div class="range">2.4M</div>
+            <p>Mức đề xuất sau khi đã giảm 50% công và cộng AI. Cho dùng trong sự kiện, chỉnh nhẹ nội dung, có credit/link liên hệ rõ ràng cho người phát triển.</p>
+          </div>
+          <div class="option">
+            <h3>Prototype handoff</h3>
+            <div class="range">3M–5M</div>
+            <p>Bàn giao link/app, giải thích flow, hướng dẫn vận hành cơ bản, không maintain dài hạn.</p>
+          </div>
+          <div class="option">
+            <h3>Source + polish</h3>
+            <div class="range">6M–10M</div>
+            <p>Bàn giao source, chỉnh flow chính, polish UI, deploy, tài liệu ngắn và sửa bug nhỏ sau bàn giao.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <p class="footer-note">
+      Bảng này dùng để giải thích giá trị công việc theo cách dễ hiểu cho khách hàng không chuyên công nghệ. Các con số có thể điều chỉnh tùy phạm vi bàn giao, quyền sử dụng source code, mức hỗ trợ sau sự kiện và điều kiện credit/quảng bá.
+    </p>
+  </main>
+</body>
+</html>
